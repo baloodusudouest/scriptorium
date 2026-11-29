@@ -140,7 +140,13 @@ class Base:
 
     def plusieurs(self, sql: str, lignes: list[tuple]) -> None:
         with self._verrou:
-            self._cnx.executemany(sql, lignes)
+            try:
+                self._cnx.executemany(sql, lignes)
+            except BaseException:
+                # 0.8.4 (audit du 29/11/2026) : sans retour arrière, les premières lignes d'un lot raté
+                # étaient validées par l'écriture suivante (même défaut que Transhumance avant 0.10.2)
+                self._cnx.rollback()
+                raise
             self._cnx.commit()
 
     def fermer(self) -> None:

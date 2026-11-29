@@ -1,5 +1,11 @@
 # Journal des versions — Scriptorium
 
+## 0.8.4 — 29 novembre 2026 (lot d'écritures raté sans reste)
+
+- **Numéros de page à moitié réécrits après un lot raté** (audit du 29/11/2026, prouvé sur une base temporaire) : `Base.plusieurs` (`app/base.py`) faisait `executemany` puis `commit` sans retour arrière. Si une ligne du lot échouait (disque plein, contrainte), les lignes d'avant restaient dans une transaction ouverte, et la prochaine écriture les validait. Les deux appels renumérotent les pages d'un livre (`app/travail.py` : fin de l'inventaire et lecture par Mistral). Désormais le lot est annulé en entier, puis l'erreur remonte. Même correctif que Transhumance 0.10.2.
+- Tests : `tests/test_base_lots.py` (lot raté sans aucune ligne restante, connexion sortie de la transaction ; lot réussi ; lot raté puis lot réussi). 125 tests (hors tests d'écran).
+- Jamais essayé sur la vraie installation.
+
 ## 0.8.3 — 23 novembre 2026 (listes déroulantes lisibles en sombre)
 
 - **Listes déroulantes illisibles sur PC** (constaté par Julien dans Dîme, 23/11/2026) : la liste ouverte d'un `<select>` gardait un fond blanc tout en reprenant le texte crème de l'appli. `frontend/src/app.css` reprend le bloc du socle 0.12.2 (« Listes déroulantes (socle 0.12.2) ») : choix aux couleurs des menus, titres de groupe en gras, choix désactivés en gris.
